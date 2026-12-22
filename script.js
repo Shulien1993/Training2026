@@ -156,10 +156,11 @@ const workoutTemplates = {
             sets: [
                 { set: 1, weight: 105, reps: 6 },
                 { set: 2, weight: 105, reps: 6 },
-                { set: 3, weight: 105, reps: 6
-                 }
+                {
+                    set: 3, weight: 105, reps: 6
+                }
             ]
-        },        
+        },
 
         "Chin Ups ( Bodyweight )": {
             repTarget: "6 - 10",
@@ -203,7 +204,7 @@ const workoutTemplates = {
         }
     },
 
-        Rygg_Gym: {
+    Rygg_Gym: {
         "Deadlift ( Barbell )": {
             repTarget: "4 - 6",
             setTarget: "3 - 4",
@@ -212,36 +213,45 @@ const workoutTemplates = {
                 { set: 2, weight: 105, reps: 6 },
                 { set: 3, weight: 105, reps: 4 }
             ]
-        },        
-
-        "Chin Ups ( Bodyweight )": {
-            repTarget: "6 - 10",
-            setTarget: "1 - 4",
-            sets: [
-                { set: 1, weight: "BW", reps: 6 },
-                { set: 2, weight: "BW", reps: 6 },
-                { set: 3, weight: "BW", reps: 6 },
-                { set: 4, weight: "BW", reps: 6 }
-            ]
-        },
-
-        "Barbell Bent Over Row": {
-            repTarget: "6 - 10",
-            setTarget: "3 - 4",
-            sets: [
-                { set: 1, weight: 42.5, reps: 10 },
-                { set: 2, weight: 42.5, reps: 10 },
-                { set: 3, weight: 42.5, reps: 7 }
-            ]
         },
 
         "Lat Pulldown Machine": {
+            repTarget: "8 - 12",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 20, reps: 8 },
+                { set: 2, weight: 20, reps: 8 },
+                { set: 3, weight: 20, reps: 8 }
+            ]
+        },
+
+        "Chest Supported Row Machine": {
+            repTarget: "8 - 12",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 40, reps: 8 },
+                { set: 2, weight: 40, reps: 8 },
+                { set: 3, weight: 40, reps: 8 }
+            ]
+        },
+
+        "Iso-Lateral High Row": {
             repTarget: "10 - 12",
             setTarget: "1 - 3",
             sets: [
                 { set: 1, weight: 20, reps: 10 },
                 { set: 2, weight: 20, reps: 10 },
                 { set: 3, weight: 20, reps: 10 }
+            ]
+        },
+
+        "Straight Arm Cable Pulldown": {
+            repTarget: "12 - 15",
+            setTarget: "1 - 2",
+            sets: [
+                { set: 1, weight: 20, reps: 12 },
+                { set: 2, weight: 20, reps: 12 },
+                { set: 3, weight: 20, reps: 12 }
             ]
         },
 
@@ -309,7 +319,7 @@ const workoutTemplates = {
         },
     },
 
-        Armar: {
+    Armar: {
         "Barbell Curl": {
             repTarget: "6 - 8",
             setTarget: "3 - 4",
@@ -416,7 +426,7 @@ const workoutTemplates = {
 
         "Neck Extensions": {
             repTarget: "15 - 25",
-            setTarget: "1 - 3",     
+            setTarget: "1 - 3",
             sets: [
                 { set: 1, weight: 1.25, reps: 22 },
                 { set: 2, weight: 1.25, reps: 16 },
@@ -775,13 +785,13 @@ function renderExerciseDetail() {
     });
 
     // ========================================
-// NOTES – INDIVIDUELLA ÖVNINGSANTECKNINGAR
-// ========================================
+    // NOTES – INDIVIDUELLA ÖVNINGSANTECKNINGAR
+    // ========================================
 
-const notesSection = document.createElement("section");
-notesSection.className = "notes-section";
+    const notesSection = document.createElement("section");
+    notesSection.className = "notes-section";
 
-notesSection.innerHTML = `
+    notesSection.innerHTML = `
     <div class="notes-header">
         <h2>Notes</h2>
         <span class="notes-status">Sparas automatiskt</span>
@@ -794,34 +804,34 @@ notesSection.innerHTML = `
     ></textarea>
 `;
 
-const notesTextarea = notesSection.querySelector(".notes-textarea");
-const notesStatus = notesSection.querySelector(".notes-status");
+    const notesTextarea = notesSection.querySelector(".notes-textarea");
+    const notesStatus = notesSection.querySelector(".notes-status");
 
-// Hämta anteckningar för den aktuella övningen
-notesTextarea.value = exerciseNotes[notesKey] || "";
+    // Hämta anteckningar för den aktuella övningen
+    notesTextarea.value = exerciseNotes[notesKey] || "";
 
-let notesSaveTimeout;
+    let notesSaveTimeout;
 
-notesTextarea.addEventListener("input", () => {
-    notesStatus.textContent = "Skriver...";
+    notesTextarea.addEventListener("input", () => {
+        notesStatus.textContent = "Skriver...";
 
-    clearTimeout(notesSaveTimeout);
+        clearTimeout(notesSaveTimeout);
 
-    notesSaveTimeout = setTimeout(async () => {
-        exerciseNotes[notesKey] = notesTextarea.value;
+        notesSaveTimeout = setTimeout(async () => {
+            exerciseNotes[notesKey] = notesTextarea.value;
 
-        notesStatus.textContent = "Sparar...";
+            notesStatus.textContent = "Sparar...";
 
-        const saved = await saveToSupabase();
+            const saved = await saveToSupabase();
 
-        notesStatus.textContent = saved
-            ? "✓ Sparat"
-            : "Kunde inte spara";
-    }, 500);
-});
+            notesStatus.textContent = saved
+                ? "✓ Sparat"
+                : "Kunde inte spara";
+        }, 500);
+    });
 
-// Visa Notes under övningens innehåll
-contentArea.appendChild(notesSection);
+    // Visa Notes under övningens innehåll
+    contentArea.appendChild(notesSection);
 }
 
 function updateStats() {
@@ -1204,7 +1214,7 @@ async function loadFromSupabase() {
 
 // SPARA TRÄNINGSDATA TILL SUPABASE
 
- async function saveToSupabase() {
+async function saveToSupabase() {
 
     const { data: { user }, error: userError } =
         await supabaseClient.auth.getUser();
