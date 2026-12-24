@@ -219,9 +219,9 @@ const workoutTemplates = {
             repTarget: "8 - 12",
             setTarget: "1 - 3",
             sets: [
-                { set: 1, weight: 20, reps: 8 },
-                { set: 2, weight: 20, reps: 8 },
-                { set: 3, weight: 20, reps: 8 }
+                { set: 1, weight: 60, reps: 8 },
+                { set: 2, weight: 60, reps: 8 },
+                { set: 3, weight: 60, reps: 8 }
             ]
         },
 
@@ -235,13 +235,13 @@ const workoutTemplates = {
             ]
         },
 
-        "Iso-Lateral High Row": {
+        "Single Arm High Cable Row": {
             repTarget: "10 - 12",
             setTarget: "1 - 3",
             sets: [
-                { set: 1, weight: 20, reps: 10 },
-                { set: 2, weight: 20, reps: 10 },
-                { set: 3, weight: 20, reps: 10 }
+                { set: 1, weight: 30, reps: 10 },
+                { set: 2, weight: 30, reps: 10 },
+                { set: 3, weight: 30, reps: 10 }
             ]
         },
 
@@ -249,9 +249,9 @@ const workoutTemplates = {
             repTarget: "12 - 15",
             setTarget: "1 - 2",
             sets: [
-                { set: 1, weight: 20, reps: 12 },
-                { set: 2, weight: 20, reps: 12 },
-                { set: 3, weight: 20, reps: 12 }
+                { set: 1, weight: 50, reps: 12 },
+                { set: 2, weight: 50, reps: 12 },
+                { set: 3, weight: 50, reps: 12 }
             ]
         },
 
@@ -259,9 +259,9 @@ const workoutTemplates = {
             repTarget: "15 - 25",
             setTarget: "1 - 3",
             sets: [
-                { set: 1, weight: 1.25, reps: 22 },
-                { set: 2, weight: 1.25, reps: 17 },
-                { set: 3, weight: 1.25, reps: 15 }
+                { set: 1, weight: 1.50, reps: 22 },
+                { set: 2, weight: 1.50, reps: 17 },
+                { set: 3, weight: 1.50, reps: 15 }
             ]
         }
     },
