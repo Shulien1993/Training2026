@@ -434,6 +434,68 @@ const workoutTemplates = {
             ]
         }
     },
+
+    Ben_Gym: {
+        "Squat ( Barbell )": {
+            repTarget: "4 - 6",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 105, reps: 6 },
+                { set: 2, weight: 105, reps: 5 },
+                { set: 3, weight: 105, reps: 4 }
+            ]
+        },
+
+        "Leg Press Machine": {
+            repTarget: "10 - 12",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 80, reps: 10 },
+                { set: 2, weight: 80, reps: 10 },
+                { set: 3, weight: 80, reps: 10 }
+            ]
+        },
+
+        "Laying Hamstring Curls": {
+            repTarget: "10 - 12",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 35, reps: 10 },
+                { set: 2, weight: 35, reps: 10 },
+                { set: 3, weight: 35, reps: 10 }
+            ]
+        },
+
+        "Leg Extensions Machine": {
+            repTarget: "12 - 15",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 50, reps: 12 },
+                { set: 2, weight: 50, reps: 12 },
+                { set: 3, weight: 50, reps: 12 }
+            ]
+        },
+
+        "Standing Calf Raise Machine": {
+            repTarget: "12 - 20",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 40, reps: 12 },
+                { set: 2, weight: 40, reps: 12 },
+                { set: 3, weight: 40, reps: 12 }
+            ]
+        },
+
+        "Neck Extensions": {
+            repTarget: "15 - 25",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 1.25, reps: 22 },
+                { set: 2, weight: 1.25, reps: 16 },
+                { set: 3, weight: 1.25, reps: 15 }
+            ]
+        }
+    },
     Axlar: {
         "Shoulder Press ( Barbell )": {
             repTarget: "4 - 8",
