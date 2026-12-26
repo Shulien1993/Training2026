@@ -319,6 +319,59 @@ const workoutTemplates = {
         },
     },
 
+        Bröst_Gym: {
+        "Bench Press ( Barbell )": {
+            repTarget: "4 - 6",
+            setTarget: "3 - 4",
+            sets: [
+                { set: 1, weight: 65, reps: 6 },
+                { set: 2, weight: 65, reps: 6 },
+                { set: 3, weight: 65, reps: 6 },
+                { set: 4, weight: 65, reps: 5 }
+            ]
+        },
+
+        "Incline Chest Press Machine": {
+            repTarget: "8 - 12",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 60, reps: 8 },
+                { set: 2, weight: 60, reps: 8 },
+                { set: 3, weight: 60, reps: 8 }
+            ]
+        },
+
+        "High to Low Cable Flyes": {
+            repTarget: "12 - 15",
+            setTarget: "1 - 2",
+            sets: [
+                { set: 1, weight: 17.5, reps: 12 },
+                { set: 2, weight: 17.5, reps: 12 },
+                { set: 3, weight: 17.5, reps: 12 }
+            ]
+        },
+
+        "Pec Dec Machine": {
+            repTarget: "12 - 15",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 40, reps: 12 },
+                { set: 2, weight: 40, reps: 12 },
+                { set: 3, weight: 40, reps: 12 }
+            ]
+        },
+
+        "Abdominal Crunch Machine": {
+            repTarget: "12 - 16",
+            setTarget: "1 - 3",
+            sets: [
+                { set: 1, weight: 30, reps: 12 },
+                { set: 2, weight: 30, reps: 12 },
+                { set: 3, weight: 30, reps: 12 }
+            ]
+        },
+    },
+
     Armar: {
         "Barbell Curl": {
             repTarget: "6 - 8",
