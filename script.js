@@ -114,7 +114,7 @@ resetWorkoutsBtn.addEventListener("click", function () {
         "Dina genomförda träningspass och träningsresultat påverkas inte."
     );
 
-    if (!confirmed) return;
+    if (!confirmed || !ready) return;
 
     // Ta bort alla klarmarkeringar
     completedSets = {};
@@ -147,8 +147,11 @@ let workoutCount = JSON.parse(localStorage.getItem("workoutCount")) || {
 let completedSets = JSON.parse(localStorage.getItem("completedSets")) || {};
 let runningSessions = JSON.parse(localStorage.getItem("runningSessions")) || [];
 let exerciseNotes = {};
+let workoutHistory = [];
+let ready = false;
+let saveQueue = Promise.resolve(true);
 
-const workoutTemplates = {
+let workoutTemplates = {
     Rygg: {
         "Deadlift ( Barbell )": {
             repTarget: "4 - 6",
@@ -624,26 +627,39 @@ backBtn.addEventListener("click", function () {
     renderPage();
 });
 
-completeWorkoutBtn.addEventListener("click", function () {
-    if (activeWorkout === "Alla") {
-        return;
+completeWorkoutBtn.addEventListener("click", async function () {
+    if (!ready || this.disabled) return;
+    const category = activeWorkout;
+    const workout = workoutTemplates[category];
+    if (!workout) return;
+    const exercises = Object.entries(workout).map(([name, data]) => ({
+        name, notes: exerciseNotes[JSON.stringify([category, name])] || "",
+        sets: data.sets.filter(set => completedSets[`${category}-${name}-set-${set.set}`]).map(set => ({...set}))
+    })).filter(exercise => exercise.sets.length);
+    const count = exercises.reduce((n, e) => n + e.sets.length, 0);
+    if (!count) return alert("Markera minst ett genomfört set först.");
+    if (!confirm(`Spara ${count} genomförda set i historiken?`)) return;
+    this.disabled = true;
+    const oldCount = {...workoutCount};
+    const oldSets = {...completedSets};
+    const entry = {id: crypto.randomUUID(), date: new Date().toISOString(), category, exercises};
+    workoutHistory.unshift(entry);
+    workoutCount[category] = (Number(workoutCount[category]) || 0) + 1;
+    Object.keys(completedSets).filter(key => key.startsWith(category + "-")).forEach(key => delete completedSets[key]);
+    if (!await saveToSupabase()) {
+        workoutHistory = workoutHistory.filter(item => item.id !== entry.id);
+        workoutCount = oldCount;
+        completedSets = oldSets;
+        alert("Passet kunde inte sparas. Försök igen.");
+    } else {
+        alert("Passet sparat i historiken!");
     }
-
-    workoutCount[activeWorkout]++;
-
-    saveWorkoutCount();
-    updateStats();
-
-    completeWorkoutBtn.textContent = `${activeWorkout}pass klart`;
-    completeWorkoutBtn.classList.add("done");
-
-    setTimeout(() => {
-        completeWorkoutBtn.textContent = "Markera pass klart";
-        completeWorkoutBtn.classList.remove("done");
-    }, 1200);
+    this.disabled = false;
+    renderPage();
 });
 
 function renderPage() {
+    if (!ready) return;
     updateCompleteWorkoutButton();
 
     if (activeWorkout === "Alla") {
@@ -825,79 +841,67 @@ function renderExerciseDetail() {
 
     contentArea.innerHTML = "";
 
+    const previous = workoutHistory.filter(session => session.category === activeWorkout)
+        .map(session => ({date: session.date, exercise: session.exercises.find(e => e.name === activeExercise)}))
+        .filter(item => item.exercise);
     const targetBox = document.createElement("div");
-    targetBox.classList.add("target-box");
-
-    targetBox.innerHTML = `
-    <div>
-        <span>Set target</span>
-        <strong>${exerciseData.setTarget}</strong>
-    </div>
-
-        <div>
-        <span>Rep target</span>
-        <strong>${exerciseData.repTarget}</strong>
-    </div>
-`;
-
-    contentArea.appendChild(targetBox);
-
+    targetBox.className = "target-box";
+    for (const [key, label] of [["setTarget", "Set target"], ["repTarget", "Rep target"]]) {
+        const box = document.createElement("div");
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        const target = document.createElement("strong");
+        target.textContent = exerciseData[key];
+        box.append(caption, target);
+        targetBox.append(box);
+    }
+    contentArea.append(targetBox);
     const list = document.createElement("div");
-    list.classList.add("set-list");
-
+    list.className = "set-list";
     sets.forEach(setData => {
-        const setId = `${activeWorkout}-${activeExercise}-set-${setData.set}`;
-        const isDone = completedSets[setId];
-
+        const id = `${activeWorkout}-${activeExercise}-set-${setData.set}`;
         const card = document.createElement("article");
-        card.classList.add("set-card");
-
-        card.innerHTML = `
-            <div class="set-number">Set ${setData.set}</div>
-
-<div>
-    <strong>
-        ${setData.weight === "BW"
-                ? "BW"
-                : `${setData.weight.toString().replace(".", ",")} kg`}
-    </strong>
-
-    <p>
-        ${setData.weight === "BW"
-                ? "Kroppsvikt"
-                : "Vikt"}
-    </p>
-</div>
-
-            <div>
-                <strong>${setData.reps}</strong>
-                <p>Reps</p>
-            </div>
-
-            <button class="done-btn ${isDone ? "done" : ""}" data-set-id="${setId}">
-                ${isDone ? "Klar" : "Markera klar"}
-            </button>
-        `;
-
-        list.appendChild(card);
-    });
-
-    contentArea.appendChild(list);
-
-    document.querySelectorAll(".done-btn").forEach(button => {
-        button.addEventListener("click", function () {
-            const setId = this.dataset.setId;
-
-            completedSets[setId] = !completedSets[setId];
-
-            if (!completedSets[setId]) {
-                delete completedSets[setId];
-            }
-
-            saveCompletedSets();
-            renderPage();
+        card.className = "set-card";
+        const title = document.createElement("div");
+        title.className = "set-number";
+        title.textContent = `Set ${setData.set}`;
+        const last = previous[0]?.exercise.sets.find(set => set.set === setData.set);
+        if (last) {
+            const hint = document.createElement("p");
+            hint.textContent = `Previous: ${last.weight} × ${last.reps}`;
+            title.append(hint);
+        }
+        const weight = makeEditor("Vikt (kg / BW)", setData.weight, value => {
+            const normalized = value.replace(",", ".");
+            if (value.toUpperCase() === "BW") setData.weight = "BW";
+            else if (/^\d+(\.\d+)?$/.test(normalized)) setData.weight = Number(normalized);
+            else return false;
         });
+        const reps = makeEditor("Reps / sek", setData.reps, value => {
+            if (/^\d+$/.test(value) && Number(value) > 0) setData.reps = Number(value);
+            else if (/^\d+\s*sek$/i.test(value)) setData.reps = value;
+            else return false;
+        });
+        const done = document.createElement("button");
+        done.className = "done-btn" + (completedSets[id] ? " done" : "");
+        done.textContent = completedSets[id] ? "Klar" : "Markera klar";
+        done.onclick = () => { if (completedSets[id]) delete completedSets[id]; else completedSets[id] = true; saveCompletedSets(); renderPage(); };
+        card.append(title, weight, reps, done);
+        list.append(card);
     });
+    contentArea.append(list);
+    const controls = document.createElement("div");
+    controls.className = "edit-controls";
+    for (const [label, action] of [["+ Add Set", () => { const last = sets.at(-1); sets.push({...last, set: last.set + 1}); }], ["− Remove Set", () => { if (sets.length <= 1) return; const last = sets.at(-1); if (!confirm("Ta bort sista setet?")) return; delete completedSets[`${activeWorkout}-${activeExercise}-set-${last.set}`]; sets.pop(); }]]) {
+        const button = document.createElement("button"); button.className = "secondary-btn"; button.textContent = label;
+        button.onclick = () => { action(); saveToSupabase(); renderPage(); }; controls.append(button);
+    }
+    contentArea.append(controls);
+    const history = document.createElement("section"); history.className = "notes-section";
+    const heading = document.createElement("h2"); heading.textContent = "Exercise History"; history.append(heading);
+    if (!previous.length) history.append("Ingen registrerad historik ännu.");
+    previous.forEach(item => appendHistory(history, item.date, [item.exercise]));
+    contentArea.append(history);
 
     // ========================================
     // NOTES – INDIVIDUELLA ÖVNINGSANTECKNINGAR
@@ -928,12 +932,13 @@ function renderExerciseDetail() {
     let notesSaveTimeout;
 
     notesTextarea.addEventListener("input", () => {
+        exerciseNotes[notesKey] = notesTextarea.value;
         notesStatus.textContent = "Skriver...";
 
         clearTimeout(notesSaveTimeout);
 
         notesSaveTimeout = setTimeout(async () => {
-            exerciseNotes[notesKey] = notesTextarea.value;
+
 
             notesStatus.textContent = "Sparar...";
 
@@ -980,7 +985,7 @@ function updateStats() {
     // Bestäm vilka träningskategorier som ska kontrolleras
     const workoutsToCheck =
         activeWorkout === "Alla"
-            ? ["Rygg", "Bröst", "Ben", "Axlar", "Armar"]
+            ? Object.keys(workoutTemplates)
             : [activeWorkout];
 
     workoutsToCheck.forEach(workoutName => {
@@ -1022,13 +1027,7 @@ function updateStats() {
 
     if (activeWorkout === "Alla") {
 
-        const totalPasses =
-            (workoutCount.Rygg || 0) +
-            (workoutCount.Ben || 0) +
-            (workoutCount.Bröst || 0) +
-            (workoutCount.Axlar || 0) +
-            (workoutCount.Armar || 0) +
-            (workoutCount.Kondition || 0);
+        const totalPasses = Object.values(workoutCount).reduce((sum, n) => sum + (Number(n) || 0), 0);
 
         completedWorkouts.textContent = totalPasses;
 
@@ -1112,6 +1111,7 @@ function updateCompleteWorkoutButton() {
         return;
     }
 
+    if (!Object.keys(workoutTemplates[activeWorkout] || {}).length) { completeWorkoutBtn.classList.add("hidden"); return; }
     completeWorkoutBtn.classList.remove("hidden");
     completeWorkoutBtn.textContent = `Markera ${activeWorkout.replaceAll("_", " ").toLowerCase()}pass klart`;
 }
@@ -1285,7 +1285,7 @@ async function loadFromSupabase() {
 
     const { data, error } = await supabaseClient
         .from("workout_data")
-        .select("completed_sets, workout_count, running_sessions, exercise_notes")
+        .select("completed_sets, workout_count, running_sessions, exercise_notes, workout_templates, workout_history")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -1305,6 +1305,17 @@ async function loadFromSupabase() {
     workoutCount = data.workout_count || {};
     runningSessions = data.running_sessions || [];
     exerciseNotes = data.exercise_notes || {};
+    // Keep exercise names and targets defined by the original program.
+    // Restore only the editable sets from Supabase.
+    for (const [category, exercises] of Object.entries(workoutTemplates)) {
+        for (const [name, exercise] of Object.entries(exercises)) {
+            const saved = data.workout_templates?.[category]?.[name];
+            if (Array.isArray(saved?.sets) && saved.sets.length > 0) {
+                exercise.sets = saved.sets;
+            }
+        }
+    }
+    workoutHistory = data.workout_history || [];
 
     // Spara även lokalt som en extra kopia
     localStorage.setItem(
@@ -1329,7 +1340,14 @@ async function loadFromSupabase() {
 
 // SPARA TRÄNINGSDATA TILL SUPABASE
 
-async function saveToSupabase() {
+function saveToSupabase() {
+    if (!ready) return Promise.resolve(false);
+    const snapshot = JSON.parse(JSON.stringify({completed_sets: completedSets, workout_count: workoutCount, running_sessions: runningSessions, exercise_notes: exerciseNotes, workout_templates: workoutTemplates, workout_history: workoutHistory}));
+    saveQueue = saveQueue.catch(() => false).then(() => persistSnapshot(snapshot)).catch(error => { console.error(error); return false; });
+    saveQueue.then(ok => { document.getElementById("syncStatus").textContent = ok ? "✓ Sparat i Supabase" : "Kunde inte spara – försök igen"; });
+    return saveQueue;
+}
+async function persistSnapshot(snapshot) {
 
     const { data: { user }, error: userError } =
         await supabaseClient.auth.getUser();
@@ -1343,10 +1361,7 @@ async function saveToSupabase() {
         .from("workout_data")
         .upsert({
             user_id: user.id,
-            completed_sets: completedSets,
-            workout_count: workoutCount,
-            running_sessions: runningSessions,
-            exercise_notes: exerciseNotes,
+            ...snapshot,
             updated_at: new Date().toISOString()
         }, {
             onConflict: "user_id"
@@ -1378,9 +1393,41 @@ async function initApp() {
         return;
     }
 
+    ready = true;
+    document.getElementById("syncStatus").textContent = "✓ Synkroniserad";
     renderPage();
 
     console.log("Träningsloggen är synkroniserad!");
 }
 
+function makeEditor(label, initial, apply) {
+    const wrapper = document.createElement("label"); wrapper.className = "workout-editor";
+    const caption = document.createElement("span"); caption.textContent = label;
+    const input = document.createElement("input"); input.value = initial;
+    let last = String(initial);
+    input.addEventListener("change", () => {
+        const value = input.value.trim();
+        if (!value || apply(value) === false) { input.value = last; alert("Ogiltigt värde."); return; }
+        last = value; saveToSupabase(); updateStats();
+    });
+    wrapper.append(caption, input); return wrapper;
+}
+function appendHistory(parent, date, exercises) {
+    const details = document.createElement("details"); details.className = "history-entry";
+    const summary = document.createElement("summary"); summary.textContent = new Date(date).toLocaleString("sv-SE") + " · " + exercises.reduce((n,e) => n+e.sets.length,0) + " set"; details.append(summary);
+    exercises.forEach(e => {
+        const h = document.createElement("h3"); h.textContent = e.name; details.append(h);
+        e.sets.forEach(set => { const p = document.createElement("p"); p.textContent = `Set ${set.set}: ${set.weight} × ${set.reps}`; details.append(p); });
+        if (e.notes) { const p = document.createElement("p"); p.textContent = e.notes; details.append(p); }
+    }); parent.append(details);
+}
+const historyButton = document.createElement("button"); historyButton.className = "secondary-btn"; historyButton.textContent = "Workout History";
+settingsMenu.prepend(historyButton);
+historyButton.onclick = () => {
+    if (!ready) return;
+    settingsMenu.classList.add("hidden"); workoutPanel.classList.remove("hidden"); completeWorkoutBtn.classList.add("hidden"); backBtn.classList.remove("hidden"); sectionTitle.textContent = "Workout History"; contentArea.replaceChildren();
+    if (!workoutHistory.length) contentArea.append("Ingen registrerad historik ännu.");
+    workoutHistory.forEach(session => { const h = document.createElement("h3"); h.textContent = session.category.replaceAll("_", " "); contentArea.append(h); appendHistory(contentArea, session.date, session.exercises); });
+};
+const syncStatus = document.createElement("p"); syncStatus.id = "syncStatus"; syncStatus.textContent = "Ansluter till Supabase…"; document.querySelector(".hero").append(syncStatus);
 initApp();

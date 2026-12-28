@@ -1539,3 +1539,15 @@ button:active {
     }
 
 }
+/* Workout Tracker 2.0 */
+.workout-editor {display:grid;gap:6px;min-width:0;color:var(--text-secondary);font-size:13px;}
+.workout-editor input {width:100%;min-width:0;background:var(--background-dark);color:var(--text-primary);border:1px solid var(--border);border-radius:10px;padding:12px;font:inherit;font-size:16px;}
+.workout-editor input:focus {outline:1px solid var(--accent);}
+.edit-controls {display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+.history-entry {padding:14px;margin:12px 0;border:1px solid var(--border);border-radius:12px;}
+.history-entry summary {cursor:pointer;color:var(--accent);}
+.history-entry h3 {margin-top:12px;}
+.history-entry p {white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-secondary);margin-top:6px;}
+#syncStatus {font-size:12px;color:var(--text-secondary);margin-top:10px;}
+.settings-menu .secondary-btn {width:100%;margin-bottom:6px;}
+button:disabled {opacity:.5;cursor:wait;}
