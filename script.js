@@ -866,11 +866,12 @@ function renderExerciseDetail() {
         title.className = "set-number";
         title.textContent = `Set ${setData.set}`;
         const last = previous[0]?.exercise.sets.find(set => set.set === setData.set);
-        if (last) {
-            const hint = document.createElement("p");
-            hint.textContent = `Previous: ${last.weight} × ${last.reps}`;
-            title.append(hint);
-        }
+        const hint = document.createElement("p");
+        hint.className = "previous-set";
+        hint.textContent = last
+            ? `Previous: ${last.weight === "BW" ? "BW" : String(last.weight).replace(".", ",") + " kg"} × ${last.reps}`
+            : "Previous: Ingen historik";
+        title.append(hint);
         const weight = makeEditor("Vikt (kg / BW)", setData.weight, value => {
             const normalized = value.replace(",", ".");
             if (value.toUpperCase() === "BW") setData.weight = "BW";
