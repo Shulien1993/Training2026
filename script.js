@@ -118,6 +118,7 @@ resetWorkoutsBtn.addEventListener("click", function () {
 
     // Ta bort alla klarmarkeringar
     completedSets = {};
+    clearWorkoutClocks();
 
     // Spara lokalt och i Supabase
     saveCompletedSets();
@@ -652,6 +653,9 @@ completeWorkoutBtn.addEventListener("click", async function () {
         completedSets = oldSets;
         alert("Passet kunde inte sparas. Försök igen.");
     } else {
+        delete workoutClocks[category];
+        persistWorkoutClocks();
+        updateWorkoutClock();
         alert("Passet sparat i historiken!");
     }
     this.disabled = false;
@@ -660,6 +664,7 @@ completeWorkoutBtn.addEventListener("click", async function () {
 
 function renderPage() {
     if (!ready) return;
+    updateWorkoutClock();
     updateCompleteWorkoutButton();
 
     if (activeWorkout === "Alla") {
@@ -886,7 +891,7 @@ function renderExerciseDetail() {
         const done = document.createElement("button");
         done.className = "done-btn" + (completedSets[id] ? " done" : "");
         done.textContent = completedSets[id] ? "Klar" : "Markera klar";
-        done.onclick = () => { if (completedSets[id]) delete completedSets[id]; else completedSets[id] = true; saveCompletedSets(); renderPage(); };
+        done.onclick = () => { if (completedSets[id]) delete completedSets[id]; else { completedSets[id] = true; recordWorkoutSet(activeWorkout); } saveCompletedSets(); renderPage(); };
         card.append(title, weight, reps, done);
         list.append(card);
     });
@@ -1284,6 +1289,9 @@ async function loadFromSupabase() {
         return false;
     }
 
+    workoutClockStorageKey = "workoutClock.v1." + user.id;
+    try { workoutClocks = JSON.parse(localStorage.getItem(workoutClockStorageKey)) || {}; } catch { workoutClocks = {}; }
+
     const { data, error } = await supabaseClient
         .from("workout_data")
         .select("completed_sets, workout_count, running_sessions, exercise_notes, workout_templates, workout_history")
@@ -1431,4 +1439,55 @@ historyButton.onclick = () => {
     workoutHistory.forEach(session => { const h = document.createElement("h3"); h.textContent = session.category.replaceAll("_", " "); contentArea.append(h); appendHistory(contentArea, session.date, session.exercises); });
 };
 const syncStatus = document.createElement("p"); syncStatus.id = "syncStatus"; syncStatus.textContent = "Ansluter till Supabase…"; document.querySelector(".hero").append(syncStatus);
+// WORKOUT CLOCK — device-local timestamps, independent of Supabase data.
+let workoutClocks = {};
+let workoutClockStorageKey = null;
+function persistWorkoutClocks() {
+    if (!workoutClockStorageKey) return;
+    try { localStorage.setItem(workoutClockStorageKey, JSON.stringify(workoutClocks)); } catch (error) { console.warn("Kunde inte spara klockan:", error); }
+}
+function clearWorkoutClocks() {
+    workoutClocks = {};
+    persistWorkoutClocks();
+    updateWorkoutClock();
+}
+function recordWorkoutSet(category) {
+    const now = Date.now();
+    const previous = workoutClocks[category];
+    workoutClocks[category] = { start: previous?.start ?? null, rest: now };
+    persistWorkoutClocks();
+    updateWorkoutClock();
+}
+function clockElapsed(timestamp, hours) {
+    if (!Number.isFinite(timestamp)) return hours ? "00:00:00" : "00:00";
+    const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+    const pad = n => String(n).padStart(2, "0");
+    return hours ? `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}` : `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+}
+const clockBar = document.createElement("div");
+clockBar.className = "workout-clock-bar";
+clockBar.innerHTML = `<div class="workout-clock-details"><span>Workout <strong id="workoutClockDuration">00:00:00</strong></span><span>Rest <strong id="workoutClockRest">00:00</strong></span><button type="button" class="workout-clock-start">Start Workout</button></div>`;
+document.querySelector(".app").prepend(clockBar);
+const clockStart = clockBar.querySelector(".workout-clock-start");
+function canStartWorkout() {
+    return ready && activeWorkout !== "Alla" && activeWorkout !== "Kondition" && Object.keys(workoutTemplates[activeWorkout] || {}).length > 0;
+}
+clockStart.addEventListener("click", () => {
+    if (!canStartWorkout() || Number.isFinite(workoutClocks[activeWorkout]?.start)) return;
+    workoutClocks[activeWorkout] = { start: Date.now(), rest: null };
+    persistWorkoutClocks();
+    updateWorkoutClock();
+});
+function updateWorkoutClock() {
+    const state = workoutClocks[activeWorkout];
+    const running = Number.isFinite(state?.start);
+    clockStart.disabled = !canStartWorkout() || running;
+    clockStart.textContent = running ? "Workout running" : "Start Workout";
+    clockStart.title = canStartWorkout() ? "" : "Välj ett styrkepass först";
+    clockBar.querySelector("#workoutClockDuration").textContent = clockElapsed(state?.start, true);
+    clockBar.querySelector("#workoutClockRest").textContent = clockElapsed(state?.rest, false);
+}
+updateWorkoutClock();
+setInterval(updateWorkoutClock, 1000);
+document.addEventListener("visibilitychange", updateWorkoutClock);
 initApp();

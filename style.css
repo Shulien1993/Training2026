@@ -1581,3 +1581,47 @@ button:disabled {opacity:.5;cursor:wait;}
     }
     .set-card .done-btn { grid-column: 1 / -1; }
 }
+
+/* Workout Clock: sticky in normal flow, never covers set controls. */
+.workout-clock-bar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 90;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 0;
+    background: var(--background-dark);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+}
+.workout-clock-details {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #16202b;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    min-height: 44px;
+    font-size: 12px;
+}
+.workout-clock-details strong { color: var(--accent); font-size: 15px; margin-left: 4px; }
+@media (max-width: 800px) {
+    .workout-clock-details { flex: 0 1 auto; justify-content: center; flex-wrap: wrap; }
+}
+
+/* Workout Tracker 2.4: keep settings below the clock in normal layout. */
+.hero { position: relative; }
+.settings-container { z-index: 100; }
+.workout-clock-details { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+.workout-clock-start {
+    font: inherit; font-weight: 700; min-height: 44px; padding: 8px 14px;
+    border: 1px solid var(--accent); border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); cursor: pointer;
+}
+.workout-clock-start:disabled { opacity: .65; cursor: default; }
