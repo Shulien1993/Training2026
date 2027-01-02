@@ -1625,3 +1625,11 @@ button:disabled {opacity:.5;cursor:wait;}
     background: var(--accent-soft); color: var(--accent); cursor: pointer;
 }
 .workout-clock-start:disabled { opacity: .65; cursor: default; }
+
+/* 2.6: prevent mobile overflow containers from trapping sticky positioning. */
+@media (max-width: 800px) {
+    html, body { overflow-x: clip; overflow-y: visible; }
+    .workout-clock-bar { top: env(safe-area-inset-top, 0px); z-index: 110; }
+    .workout-clock-details { max-width: 100%; }
+    html { scroll-padding-top: 110px; }
+}

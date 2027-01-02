@@ -607,6 +607,135 @@ let workoutTemplates = {
         },
     },
 
+    Axlar_Gym: {
+        "Shoulder Press ( Barbell )": {
+            "repTarget": "4 - 8",
+            "setTarget": "4",
+            "sets": [
+                {
+                    "set": 1,
+                    "weight": 42.5,
+                    "reps": 8
+                },
+                {
+                    "set": 2,
+                    "weight": 42.5,
+                    "reps": 7
+                },
+                {
+                    "set": 3,
+                    "weight": 42.5,
+                    "reps": 4
+                },
+                {
+                    "set": 4,
+                    "weight": 42.5,
+                    "reps": 4
+                }
+            ]
+        },
+        "Lateral Raise Machine": {
+            "repTarget": "12 - 20",
+            "setTarget": "3",
+            "sets": [
+                {
+                    "set": 1,
+                    "weight": 0,
+                    "reps": 12
+                },
+                {
+                    "set": 2,
+                    "weight": 0,
+                    "reps": 12
+                },
+                {
+                    "set": 3,
+                    "weight": 0,
+                    "reps": 12
+                }
+            ]
+        },
+        "Reverse Pec Deck Machine": {
+            "repTarget": "12 - 20",
+            "setTarget": "3",
+            "sets": [
+                {
+                    "set": 1,
+                    "weight": 0,
+                    "reps": 12
+                },
+                {
+                    "set": 2,
+                    "weight": 0,
+                    "reps": 12
+                },
+                {
+                    "set": 3,
+                    "weight": 0,
+                    "reps": 12
+                }
+            ]
+        },
+        "Single Arm Cable Lateral Raise": {
+            "repTarget": "12 - 20",
+            "setTarget": "2",
+            "sets": [
+                {
+                    "set": 1,
+                    "weight": 0,
+                    "reps": 12
+                },
+                {
+                    "set": 2,
+                    "weight": 0,
+                    "reps": 12
+                }
+            ]
+        },
+        "Shrug Machine": {
+            "repTarget": "10 - 15",
+            "setTarget": "3",
+            "sets": [
+                {
+                    "set": 1,
+                    "weight": 0,
+                    "reps": 10
+                },
+                {
+                    "set": 2,
+                    "weight": 0,
+                    "reps": 10
+                },
+                {
+                    "set": 3,
+                    "weight": 0,
+                    "reps": 10
+                }
+            ]
+        },
+        "Side Plank": {
+            "repTarget": "30 - 45 sek",
+            "setTarget": "3",
+            "sets": [
+                {
+                    "set": 1,
+                    "weight": "BW",
+                    "reps": "32 sek"
+                },
+                {
+                    "set": 2,
+                    "weight": "BW",
+                    "reps": "31 sek"
+                },
+                {
+                    "set": 3,
+                    "weight": "BW",
+                    "reps": "31 sek"
+                }
+            ]
+        }
+    },
+
     Kondition: {},
 
 };
